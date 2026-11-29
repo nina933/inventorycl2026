@@ -758,9 +758,11 @@ async function loadData(){
 // 🚀 NOUVEAU: Exclure les variantes "kit" gérées par l'app Bundle (stock déjà lié au produit parent)
 // Exception : Jura - Lelit vend de vrais "pack of X" qui ne sont PAS des kits/bundles
 const estJuraLelit = fourn.replace(' (Café)','').trim() === 'Jura - Lelit';
-const matchKit = estJuraLelit
-  ? /bags?\s+of|years?\s+of|box(?:es)?\s+of/i.test(variante)
-  : /bags?\s+of|packs?\s+of|years?\s+of|box(?:es)?\s+of/i.test(variante);
+// Fournisseurs qui vendent de vrais formats (pas des kits de l'app Bundle) : mot autorisé par fournisseur
+const EXCEPTIONS_KIT = { 'Jura - Lelit': ['pack'], 'Breville': ['box'] };
+const motsAutorises = EXCEPTIONS_KIT[fourn.replace(' (Café)','').trim()] || [];
+const MOTIFS_KIT = [['bag', /bags?\s+of/i], ['pack', /packs?\s+of/i], ['year', /years?\s+of/i], ['box', /box(?:es)?\s+of/i]];
+const matchKit = MOTIFS_KIT.some(([mot, re]) => !motsAutorises.includes(mot) && re.test(variante));
 if (matchKit) { KIT_IDS.add(idVariante); return; }
 
 // Exclure les formats "bags" de tout le dashboard
